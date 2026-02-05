@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faisal Arslan Khan | UI/UX Designer & Frontend Developer</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP & Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <style>
+        /* --- VARIABLES (DEFAULT: LIGHT) --- */
+        :root {
+            /* These were previously in data-theme="light" */
+            --bg-color: #ffffff;
+            --bg-secondary: rgba(255, 255, 255, 0.0); 
+            --text-main: #111111;
+            --text-muted: #555555;
+            --accent: #0044ff;
+            --accent-glow: rgba(0, 68, 255, 0.4);
+            --border-color: #e0e0e0;
+        }
+
+        /* --- VARIABLES (THEME: DARK) --- */
+        [data-theme="dark"] {
+            /* These were previously in :root */
+            --bg-color: #000000;
+            --bg-secondary: rgba(0, 0, 0, 0.0);
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --accent: #00e5ff;
+            --accent-glow: rgba(0, 229, 255, 0.6);
+            --border-color: #222;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { scroll-behavior: auto; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        /* --- WIRING CANVAS --- */
+        #network-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; opacity: 0.8; pointer-events: none;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%; z-index: 9999;
+            padding: 20px 60px; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.4s ease; 
+            background: var(--bg-secondary);
+            backdrop-filter: blur(15px); 
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .navbar.scrolled {
+            padding: 15px 60px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo {
+            font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.5rem;
+            letter-spacing: 1px; text-transform: uppercase;
+            border: 1px solid var(--border-color); padding: 10px 20px; display: inline-block;
+            background: var(--bg-color);
+            cursor: pointer;
+        }
+        .brand-logo span { color: var(--accent); }
+        
+        /* Desktop Nav */
+        .nav-links { 
+            display: flex; 
+            gap: 40px; 
+            list-style: none; /* REMOVED DOTS */
+            padding-left: 0; /* REMOVED DEFAULT PADDING */
+        }
+        .nav-link { font-size: 0.95rem; font-weight: 400; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; color: var(--text-main); text-decoration: none;}
+        .nav-link:hover { color: var(--accent); letter-spacing: 2px; }
+
+        .theme-btn {
+            background: rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); transition: 0.3s; margin-left: 20px;
+        }
+        /* Dark theme specific button override */
+        [data-theme="dark"] .theme-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .theme-btn:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+
+        /* Mobile Hamburger */
+        .hamburger {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-left: 20px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            position: relative; min-height: 100vh; width: 100%;
+            display: flex; align-items: center; 
+            padding: 90px 60px 0 60px; 
+            background: var(--bg-secondary); 
+            z-index: 2; 
+        }
+
+        .hero-wrapper {
+            max-width: 1400px; margin: 0 auto; width: 100%;
+            display: grid; grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px; 
+            align-items: center; position: relative; z-index: 2;
+        }
+
+        .hero-content { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: flex-start; 
+        }
+
+        .hero-intro {
+            font-size: 1.2rem; 
+            letter-spacing: 2px; 
+            text-transform: uppercase;
+            color: var(--text-muted); 
+            font-weight: 600;
+            margin-bottom: 10px; 
+            opacity: 0; transform: translateY(20px);
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1.1; font-weight: 700; color: var(--text-main);
+            margin-bottom: 10px; 
+            opacity: 0; transform: translateY(30px);
+        }
+
+        .hero-role {
+            font-family: 'Manrope', sans-serif; font-size: 1.5rem; color: var(--accent);
+            font-weight: 600; margin-bottom: 20px; 
+            opacity: 0; transform: translateY(20px);
+        }
+
+        .hero-tagline {
+            font-size: 1.2rem; color: var(--text-muted);
+            max-width: 600px; margin-bottom: 40px;
+            line-height: 1.6;
+            opacity: 0; transform: translateX(-20px);
+        }
+
+        .cta-group { display: flex; gap: 25px; opacity: 0; transform: translateY(20px); }
+
+        .btn {
+            text-decoration: none;
+            padding: 16px 36px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+            border: none; 
+            display: inline-block;
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff !important; 
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 229, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: #000;
+            color: #fff;
+            border: 1px solid #000;
+        }
+        .btn-secondary:hover {
+            border-color: #000;
+            background: #222;
+            transform: translateY(-4px);
+        }
+        
+        /* Override for Dark Mode Secondary Button */
+        [data-theme="dark"] .btn-secondary { 
+            background: transparent; 
+            border-color: var(--text-main); 
+            color: var(--text-main); 
+        }
+        [data-theme="dark"] .btn-secondary:hover { 
+            background: rgba(255,255,255,0.05); 
+            border-color: var(--text-main); 
+        }
+
+        .hero-image-wrapper { display: flex; justify-content: flex-end; align-items: center; }
+        .hero-image-container {
+            width: 420px; 
+            height: 420px; 
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+            position: relative;
+            opacity: 0; transform: scale(0.9);
+            border-radius: 50%; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.02);
+            backdrop-filter: blur(5px);
+        }
+        /* Dark mode specific container background */
+        [data-theme="dark"] .hero-image-container {
+            background: rgba(255,255,255,0.02);
+        }
+        .hero-img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: grayscale(100%); transition: 0.5s;
+        }
+        .hero-image-container:hover .hero-img { filter: grayscale(0%); transform: scale(1.05); }
+        .hero-mobile-image-wrapper { display: none; }
+
+        /* --- SECTIONS COMMON --- */
+        section { 
+            padding: 50px 20px; 
+            position: relative; 
+            background: transparent; 
+            z-index: 1; 
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; }
+        .sec-head { margin-bottom: 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;}
+        .sec-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem; color: var(--text-main); margin-bottom: 0;
+        }
+        .sec-sub { font-size: 1rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+
+        /* --- MARQUEE ANIMATION --- */
+        .marquee-wrap {
+            width: 100%; overflow: hidden; white-space: nowrap;
+            padding: 40px 0; 
+            background: transparent;
+            position: relative; z-index: 5;
+        }
+        .marquee-track { display: inline-flex; animation: scroll 40s linear infinite; animation-direction: reverse; }
+        .marquee-item {
+            padding: 0 40px; font-family: 'Playfair Display', serif;
+            font-size: 2.5rem; color: var(--text-muted);
+            opacity: 0.6; 
+            text-transform: uppercase; transition: 0.3s;
+            cursor: default;
+        }
+        /* Light mode specific marquee text color override */
+        [data-theme="light"] .marquee-item { color: #333; opacity: 0.75; }
+        /* Dark mode specific marquee text color override */
+        [data-theme="dark"] .marquee-item { color: var(--text-muted); opacity: 0.6; }
+        
+        .marquee-item:hover { color: var(--accent); opacity: 1; transform: scale(1.05); text-shadow: 0 0 20px var(--accent-glow); }
+        @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* --- CARD MARQUEE --- */
+        .card-marquee-wrap { 
+            overflow: hidden; 
+            padding: 40px 0; 
+            margin: 20px 0; 
+            background: transparent; 
+            position: relative;
+            mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+        }
+        .method-track { 
+            display: flex; 
+            width: max-content; 
+            animation: scroll 40s linear infinite; 
+            animation-direction: reverse; 
+        }
+        .method-card {
+            width: 320px;
+            padding: 35px; 
+            margin: 0 20px;
+            border: 1px solid var(--border-color);
+            /* Glassmorphism on cards */
+            background: color-mix(in srgb, var(--bg-color), transparent 60%);
+            flex-shrink: 0;
+            transition: 0.3s;
+            border-radius: 8px;
+            backdrop-filter: blur(10px); 
+            white-space: normal; 
+        }
+
+        .method-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .m-icon { font-size: 2.5rem; color: var(--accent); margin-bottom: 20px; }
+        .m-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 10px; }
+        .m-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+        /* --- PORTFOLIO --- */
+        .portfolio-wrap { 
+            display: flex; overflow: hidden; width: 100%; padding: 40px 0; 
+            background: transparent;
+            mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+        }
+        .portfolio-track { 
+            display: flex; 
+            gap: 40px; 
+            animation: scroll 30s linear infinite; 
+            animation-direction: reverse; 
+        }
+        .project-card {
+            min-width: 350px; flex-shrink: 0; border: 1px solid var(--border-color);
+            background: color-mix(in srgb, var(--bg-color), transparent 60%);
+            padding: 20px; transition: 0.3s; cursor: pointer;
+            backdrop-filter: blur(10px);
+            display: flex; flex-direction: column;
+        }
+        .project-card:hover { transform: translateY(-10px); border-color: var(--accent); }
+        .p-img { height: 200px; width: 100%; object-fit: cover; margin-bottom: 20px; filter: grayscale(100%); transition: 0.3s; border-radius: 4px; }
+        .project-card:hover .p-img { filter: grayscale(0%); }
+        .p-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 5px; }
+
+        /* Case Study Button Style */
+        .case-study-link {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .case-study-link:hover { gap: 12px; text-decoration: underline; }
+
+        /* CTA BOX (Shared for Projects & Services) */
+        .portfolio-cta-box {
+            background: color-mix(in srgb, var(--bg-color), transparent 80%); 
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-top: 40px; 
+            padding: 40px 30px; 
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .portfolio-cta-box:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .cta-label {
+            display: block; color: var(--accent); font-size: 0.9rem;
+            letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; font-weight: 600;
+        }
+
+        /* --- ARSENAL --- */
+        .arsenal-sec { 
+            text-align: center; 
+            background: transparent;
+            padding: 30px 0; 
+            margin: 0; 
+        }
+
+        .arsenal-wrap { overflow: hidden; }
+        .arsenal-track { display: flex; width: max-content; animation: scroll 30s linear infinite; animation-direction: reverse; }
+        .skill-card {
+            width: 150px; height: 100px; margin: 0 20px;
+            border: 1px solid var(--border-color);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 10px; font-size: 1rem; font-weight: 600;
+            transition: 0.3s;
+            background: color-mix(in srgb, var(--bg-color), transparent 60%);
+        }
+        .skill-card i, .skill-card span { transition: 0.3s; }
+        .skill-card:hover i, .skill-card:hover span { color: var(--accent); }
+        .skill-card:hover { border-color: var(--accent); }
+
+        /* --- EXPERIENCE & EDUCATION --- */
+        .experience-section { 
+            background: transparent;
+        }
+        .timeline-container { max-width: 800px; margin: 0 auto; position: relative; }
+        .timeline-line-svg { position: absolute; top: 0; left: 10px; width: 2px; height: 100%; overflow: hidden; }
+        .svg-line { width: 100%; height: 100%; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+        
+        .exp-item { margin-left: 50px; margin-bottom: 40px; position: relative; opacity: 0; transform: translateY(30px); transition: 1s ease; }
+        .exp-item.visible { opacity: 1; transform: translateY(0); }
+        .exp-dot { 
+            position: absolute; left: -59px; top: 5px; width: 14px; height: 14px; 
+            background: var(--bg-color); border: 2px solid var(--accent); border-radius: 50%; 
+            box-shadow: 0 0 10px var(--accent); 
+            display: flex; align-items: center; justify-content: center;
+        }
+        .exp-dot.edu-dot { border-color: var(--text-muted); box-shadow: none; }
+        .exp-dot.edu-dot i { font-size: 0.6rem; color: var(--text-muted); }
+        .exp-date { color: var(--accent); font-family:'Playfair Display'; margin-bottom: 10px; }
+        .exp-role { font-size: 1.5rem; font-weight: 700; margin-bottom: 5px; }
+        .exp-comp { color: var(--text-muted); font-style: italic; margin-bottom: 15px; }
+
+        /* --- CERTIFICATIONS --- */
+        .cert-wrap { 
+            overflow: hidden; 
+            padding: 40px 0; 
+            background: transparent; 
+        }
+        .cert-track { display: flex; width: max-content; animation: scroll 30s linear infinite; animation-direction: reverse; }
+        .cert-card {
+            width: 280px; margin: 0 20px; border: 1px solid var(--border-color);
+            padding: 30px; display: flex; align-items: center; gap: 20px;
+            background: color-mix(in srgb, var(--bg-color), transparent 60%); transition: 0.3s;
+        }
+        .cert-card:hover { border-color: var(--accent); transform: scale(1.05); }
+        .cert-icon { font-size: 2.5rem; color: var(--accent); }
+
+        /* --- TESTIMONIALS --- */
+        .testimonials-section { 
+            background: transparent;
+            padding: 60px 20px; 
+        }
+        
+        @keyframes scrollRight {
+            from { transform: translateX(-50%); }
+            to { transform: translateX(0); }
+        }
+
+        .testimonials-section .method-track {
+            animation: scrollRight 40s linear infinite;
+        }
+        
+        .testi-card {
+            width: 400px; 
+            min-height: 280px;
+            padding: 40px;
+            margin: 0 20px;
+            border: 1px solid var(--border-color);
+            background: color-mix(in srgb, var(--bg-color), transparent 60%); 
+            flex-shrink: 0;
+            transition: 0.3s;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .testi-card:hover { border-color: var(--accent); transform: translateY(-5px); }
+        
+        .testi-quote {
+            font-size: 2.5rem; color: var(--accent); opacity: 0.2; font-family: 'Playfair Display', serif; line-height: 0.5; margin-bottom: 15px;
+        }
+        .testi-text {
+            font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; font-style: italic; margin-bottom: 20px; flex-grow: 1;
+        }
+        .testi-author { display: flex; flex-direction: column; }
+        .testi-name { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+        .testi-role { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- CONTACT --- */
+        .contact-section { 
+            text-align: center; 
+            padding: 80px 20px; 
+            background: transparent; 
+        }
+        .email-display {
+            font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 3rem);
+            color: var(--text-main); border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px; display: inline-block; transition: 0.4s; margin-top: 40px; cursor: pointer;
+        }
+        .email-display:hover { color: var(--accent); letter-spacing: 5px; }
+
+        /* --- FOOTER --- */
+        footer { 
+            padding: 50px 40px 20px 40px; 
+            border-top: 1px solid var(--border-color); 
+            background: #f9f9f9; /* Default Light Footer */
+            color: #111; 
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Dark Theme Footer Override */
+        [data-theme="dark"] footer { 
+            background: var(--bg-color); 
+            color: #fff; 
+        }
+
+        .footer-stats {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px; 
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .f-stat-item { text-align: center; white-space: nowrap; }
+
+        .f-stat-number {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        .f-stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px; 
+            margin-bottom: 20px;
+        }
+
+        .f-brand h2 { 
+            font-family: 'Playfair Display'; font-size: 2rem; margin-bottom: 20px; 
+            color: var(--accent);
+        }
+        .f-brand p { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; }
+        .f-col h4 { 
+            font-weight: 700; margin-bottom: 20px; text-transform: uppercase; 
+            letter-spacing: 1.5px; font-size: 0.9rem; color: var(--text-main);
+        }
+        .f-col ul { list-style: none; }
+        .f-col ul li { margin-bottom: 12px; }
+        .f-col ul li a { 
+            color: var(--text-muted); transition: 0.3s; display: block; 
+            text-decoration: none; font-size: 0.95rem;
+        }
+        .f-col ul li a:hover { color: var(--accent); padding-left: 8px; }
+        
+        .social-row { display: flex; gap: 15px; margin-top: 30px; }
+        .social-icon { 
+            width: 40px; height: 40px; border: 1px solid var(--border-color); 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.1rem; color: var(--text-main); transition: 0.3s; border-radius: 50%;
+        }
+        .social-icon:hover { background: var(--accent); color: #000; border-color: var(--accent); transform: translateY(-3px); }
+
+        .footer-bottom {
+            text-align: center; 
+            padding: 15px 0; 
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted); 
+            font-size: 0.7rem; 
+            margin-bottom: 0; opacity: 0.7;
+        }
+
+        /* --- MODAL (Shared Styles) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(10px);
+            z-index: 10000; display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            background: var(--bg-color); 
+            width: 100%; 
+            max-width: 600px; 
+            position: relative; transform: translateY(30px); transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex; flex-direction: column;
+            max-height: 90vh;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        .modal-header {
+            position: relative; height: 200px; flex-shrink: 0; overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: brightness(0.7); transition: 0.5s;
+        }
+        .modal-content:hover .modal-img { filter: brightness(1); transform: scale(1.05); }
+
+        .modal-close-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; cursor: pointer; transition: 0.3s; border: 1px solid rgba(255,255,255,0.2);
+            z-index: 2;
+        }
+        .modal-close-btn:hover { background: #fff; color: #000; transform: rotate(90deg); }
+
+        .modal-body { padding: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+        .modal-top-row {
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 20px; flex-wrap: wrap; gap: 15px;
+        }
+        .modal-title { font-family: 'Playfair Display'; font-size: 1.8rem; color: var(--text-main); line-height: 1; }
+        
+        .modal-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; }
+        .modal-tag { 
+            padding: 4px 12px; background: #fff; 
+            border: 1px solid #ddd; border-radius: 50px; font-size: 0.75rem; 
+            font-weight: 600; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        /* Dark mode modal tag override */
+        [data-theme="dark"] .modal-tag { 
+            background: rgba(255,255,255,0.05); 
+            border-color: var(--border-color); 
+        }
+
+        .modal-desc { line-height: 1.7; color: var(--text-muted); margin-bottom: 0; font-size: 0.95rem; }
+
+        /* Services List Styles */
+        .services-list { list-style: none; margin-top: 10px; }
+        .services-list li {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .services-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .s-head { display: flex; align-items: center; gap: 15px; margin-bottom: 8px; }
+        .s-icon { color: var(--accent); font-size: 1.2rem; }
+        .s-title { font-family: 'Playfair Display'; font-size: 1.3rem; font-weight: 700; color: var(--text-main); }
+        .s-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; padding-left: 35px; }
+
+        /* --- MOBILE RESPONSIVE & NAVBAR TOGGLE --- */
+        @media (max-width: 992px) {
+            .navbar { padding: 15px 20px; }
+            .navbar.scrolled { padding: 15px 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+            
+            .hamburger { display: block; z-index: 10001; }
+            
+            .nav-links {
+                display: flex;
+                position: fixed;
+                top: 0;
+                right: -100%; 
+                width: 75%;
+                height: 100vh;
+                background: var(--bg-color);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 30px;
+                transition: 0.4s ease-in-out;
+                box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+                border-left: 1px solid var(--border-color);
+                z-index: 10000;
+            }
+            
+            .nav-links.active { right: 0; }
+            .nav-link { font-size: 1.2rem; }
+            .theme-btn { margin-left: auto; margin-right: 15px; }
+            body.menu-open { overflow: hidden; }
+            
+            .hero { padding: 110px 20px 40px; } 
+            section { padding: 35px 15px; } 
+            .marquee-wrap { padding: 20px 0; } 
+            .card-marquee-wrap { padding: 20px 0; margin: 10px 0; }
+            .testimonials-section { padding: 35px 15px; }
+            
+            .hero { align-items: flex-start; text-align: center; }
+            .hero-wrapper { grid-template-columns: 1fr; gap: 20px; }
+            .hero-content { align-items: center; width: 100%; }
+            .hero-image-wrapper { display: none; }
+            .hero-mobile-image-wrapper { display: flex; justify-content: center; margin: 20px 0 30px 0; }
+            .hero-mobile-image-wrapper .hero-image-container { width: 220px; height: 220px; border-width: 1px; }
+            .hero-intro { font-size: 1rem; margin-bottom: 5px; }
+            .hero-title { font-size: 2.2rem; margin-bottom: 5px; }
+            .hero-role { margin-bottom: 0; font-size: 1.1rem; }
+            .hero-tagline { font-size: 1rem; text-align: center; margin-bottom: 30px; }
+            .cta-group { justify-content: center; flex-direction: row; flex-wrap: wrap; gap: 15px; width: 100%; }
+            .btn { width: auto; padding: 12px 24px; font-size: 0.85rem; }
+            .marquee-item { font-size: 1.8rem; padding: 0 20px; }
+            .method-card { width: 280px; padding: 25px; }
+            .testi-card { width: 300px; padding: 25px; min-height: auto; }
+            .project-card { min-width: 280px; padding: 15px; }
+            .p-img { height: 160px; }
+            .p-title { font-size: 1.2rem; }
+            .sec-title { font-size: 2.2rem; }
+            .sec-head { margin-bottom: 25px; } 
+            
+            .footer-stats { gap: 20px; }
+            .f-stat-number { font-size: 1.8rem; }
+            
+            .footer-container { grid-template-columns: 1fr; text-align: center; }
+            .social-row { justify-content: center; }
+            .exp-item { margin-left: 30px; margin-bottom: 30px; }
+            .exp-dot { left: -39px; }
+            .modal-overlay { padding: 15px; align-items: center; }
+            .modal-content { width: 100%; max-width: 90vw; max-height: 85vh; border-radius: 16px; transform: scale(0.9); }
+            .modal-overlay.active .modal-content { transform: scale(1); animation: mobilePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+            .modal-header { height: 150px; }
+            .modal-body { padding: 20px; }
+            .modal-title { font-size: 1.5rem; }
+            .modal-desc { font-size: 0.9rem; }
+        }
+
+        @keyframes mobilePop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WIRING ANIMATION -->
+    <canvas id="network-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="brand-logo">FAISAL<span>.KHAN</span></div>
+        
+        <!-- Desktop Nav -->
+        <ul class="nav-links" id="nav-links">
+            <li class="nav-link" onclick="closeMenuAndScroll('about')">About</li>
+            <li class="nav-link" onclick="closeMenuAndScroll('services')">Services</li>
+            <li class="nav-link" onclick="closeMenuAndScroll('work')">Work</li>
+            <li class="nav-link" onclick="closeMenuAndScroll('experience')">Experience</li>
+            <li class="nav-link" onclick="closeMenuAndScroll('contact')">Contact</li>
+        </ul>
+
+        <div style="display: flex; align-items: center;">
+            <!-- Icon: Moon to switch to Dark (Default Light) -->
+            <button class="theme-btn" id="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+            <!-- Mobile Toggle -->
+            <div class="hamburger" id="hamburger">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <div class="hero-wrapper">
+            <div class="hero-content">
+                <div class="hero-intro">Hi, I am</div>
+                <h1 class="hero-title" id="hero-title">Faisal Arslan Khan</h1>
+                <div class="hero-role">UI/UX Designer & Frontend Developer</div>
+                
+                <div class="hero-mobile-image-wrapper">
+                    <div class="hero-image-container mobile">
+                        <img src="faisal.jpeg" alt="Faisal Khan" class="hero-img">
+                    </div>
+                </div>
+
+                <p class="hero-tagline">Microsoft and Adobe certified. Creating intuitive digital solutions that enhance user engagement by up to 40%.</p>
+                
+                <div class="cta-group">
+                    <a href="#work" class="btn btn-primary">View Projects</a>
+                    <a href="mailto:faisalkhan544814@gmail.com" class="btn btn-secondary">Download CV</a>
+                </div>
+            </div>
+
+            <div class="hero-image-wrapper">
+                <div class="hero-image-container">
+                    <img src="faisal.jpeg" alt="Faisal Khan" class="hero-img">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- SKILLS MARQUEE -->
+    <div class="marquee-wrap">
+        <div class="marquee-track">
+            <span class="marquee-item">React.js</span>
+            <span class="marquee-item">Next.js</span>
+            <span class="marquee-item">Figma</span>
+            <span class="marquee-item">WordPress</span>
+            <span class="marquee-item">Tailwind CSS</span>
+            <span class="marquee-item">Node.js</span>
+            <span class="marquee-item">UI/UX Design</span>
+            <span class="marquee-item">Python</span>
+            <span class="marquee-item">React.js</span>
+            <span class="marquee-item">Next.js</span>
+            <span class="marquee-item">Figma</span>
+            <span class="marquee-item">WordPress</span>
+            <span class="marquee-item">Tailwind CSS</span>
+            <span class="marquee-item">Node.js</span>
+            <span class="marquee-item">UI/UX Design</span>
+        </div>
+    </div>
+
+    <!-- METHODOLOGY -->
+    <section id="about">
+        <div class="container">
+            <div class="sec-head">
+                <span class="sec-sub">Philosophy</span>
+                <h2 class="sec-title">Why I Build</h2>
+            </div>
+        </div>
+        <div class="card-marquee-wrap">
+            <div class="method-track">
+                <div class="method-card"><i class="fa-solid fa-lightbulb m-icon"></i><div class="m-title">Vision</div><p class="m-desc">Translating complex requirements into seamless experiences.</p></div>
+                <div class="method-card"><i class="fa-solid fa-layer-group m-icon"></i><div class="m-title">Precision</div><p class="m-desc">Pixel-perfect implementation from design to code.</p></div>
+                <div class="method-card"><i class="fa-solid fa-users m-icon"></i><div class="m-title">Empathy</div><p class="m-desc">Designing intuitive interfaces accessible to all.</p></div>
+                <div class="method-card"><i class="fa-solid fa-rocket m-icon"></i><div class="m-title">Innovation</div><p class="m-desc">Leveraging AI/ML to drive product evolution.</p></div>
+                <!-- DUPLICATES FOR LOOP -->
+                <div class="method-card"><i class="fa-solid fa-lightbulb m-icon"></i><div class="m-title">Vision</div><p class="m-desc">Translating complex requirements into seamless experiences.</p></div>
+                <div class="method-card"><i class="fa-solid fa-layer-group m-icon"></i><div class="m-title">Precision</div><p class="m-desc">Pixel-perfect implementation from design to code.</p></div>
+                <div class="method-card"><i class="fa-solid fa-users m-icon"></i><div class="m-title">Empathy</div><p class="m-desc">Designing intuitive interfaces accessible to all.</p></div>
+                <div class="method-card"><i class="fa-solid fa-rocket m-icon"></i><div class="m-title">Innovation</div><p class="m-desc">Leveraging AI/ML to drive product evolution.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES (Added CTA Button) -->
+    <section id="services">
+        <div class="container">
+            <div class="sec-head">
+                <span class="sec-sub">What I Do</span>
+                <h2 class="sec-title">Services</h2>
+            </div>
+        </div>
+        <div class="card-marquee-wrap">
+            <div class="method-track">
+                <!-- 1. UI/UX -->
+                <div class="method-card">
+                    <i class="fa-solid fa-pen-ruler m-icon"></i>
+                    <div class="m-title">UI/UX Design</div>
+                    <p class="m-desc">Expert Figma skills from wireframing to high-fidelity prototyping.</p>
+                </div>
+                <!-- 2. Frontend -->
+                <div class="method-card">
+                    <i class="fa-solid fa-code m-icon"></i>
+                    <div class="m-title">Frontend Dev</div>
+                    <p class="m-desc">React.js & Next.js responsive components with pixel-perfect accuracy.</p>
+                </div>
+                <!-- 3. AI Integration -->
+                <div class="method-card">
+                    <i class="fa-solid fa-brain m-icon"></i>
+                    <div class="m-title">AI Integration</div>
+                    <p class="m-desc">Implementing AI/ML features into web applications for personalized experiences.</p>
+                </div>
+                <!-- 4. WordPress -->
+                <div class="method-card">
+                    <i class="fa-brands fa-wordpress m-icon"></i>
+                    <div class="m-title">WordPress</div>
+                    <p class="m-desc">Custom theme development and content management solutions.</p>
+                </div>
+                <!-- 5. Design Systems -->
+                <div class="method-card">
+                    <i class="fa-solid fa-shapes m-icon"></i>
+                    <div class="m-title">Design Systems</div>
+                    <p class="m-desc">Creating scalable reusable components to streamline development.</p>
+                </div>
+                <!-- 6. Accessibility -->
+                <div class="method-card">
+                    <i class="fa-solid fa-universal-access m-icon"></i>
+                    <div class="m-title">Accessibility</div>
+                    <p class="m-desc">Ensuring WCAG compliance for inclusive user experiences.</p>
+                </div>
+
+                <!-- DUPLICATES FOR SEAMLESS LOOP (FULL TEXT) -->
+                <div class="method-card">
+                    <i class="fa-solid fa-pen-ruler m-icon"></i>
+                    <div class="m-title">UI/UX Design</div>
+                    <p class="m-desc">Expert Figma skills from wireframing to high-fidelity prototyping.</p>
+                </div>
+                <div class="method-card">
+                    <i class="fa-solid fa-code m-icon"></i>
+                    <div class="m-title">Frontend Dev</div>
+                    <p class="m-desc">React.js & Next.js responsive components with pixel-perfect accuracy.</p>
+                </div>
+                <div class="method-card">
+                    <i class="fa-solid fa-brain m-icon"></i>
+                    <div class="m-title">AI Integration</div>
+                    <p class="m-desc">Implementing AI/ML features into web applications for personalized experiences.</p>
+                </div>
+                <div class="method-card">
+                    <i class="fa-brands fa-wordpress m-icon"></i>
+                    <div class="m-title">WordPress</div>
+                    <p class="m-desc">Custom theme development and content management solutions.</p>
+                </div>
+                <div class="method-card">
+                    <i class="fa-solid fa-shapes m-icon"></i>
+                    <div class="m-title">Design Systems</div>
+                    <p class="m-desc">Creating scalable reusable components to streamline development.</p>
+                </div>
+                <div class="method-card">
+                    <i class="fa-solid fa-universal-access m-icon"></i>
+                    <div class="m-title">Accessibility</div>
+                    <p class="m-desc">Ensuring WCAG compliance for inclusive user experiences.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADDED: View All Services Button -->
+        <div class="portfolio-cta-box">
+            <span class="cta-label">Comprehensive Solutions</span>
+            <a href="Services.html" class="btn btn-primary">View All Services</a>
+        </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="work">
+        <div class="sec-head">
+            <span class="sec-sub">Portfolio</span>
+            <h2 class="sec-title">Selected Works</h2>
+        </div>
+        <div class="portfolio-wrap">
+            <div class="portfolio-track">
+                <!-- Project 1: Mamas Compass -->
+                <div class="project-card" onclick="openModal('mamas')">
+                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img">
+                    <div class="p-title">Mamas Compass</div>
+                    <div style="color:var(--accent)">E-commerce AI Store</div>
+                    <div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                
+                <!-- Project 2: Mead Rewards -->
+                <div class="project-card" onclick="openModal('mead')">
+                    <img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img">
+                    <div class="p-title">Mead Rewards</div>
+                    <div style="color:var(--accent)">Banking Mobile App</div>
+                    <div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                
+                <!-- Project 3: CodeSquad.ai -->
+                <div class="project-card" onclick="openModal('codesquad')">
+                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img">
+                    <div class="p-title">CodeSquad.ai</div>
+                    <div style="color:var(--accent)">Company Website</div>
+                    <div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                
+                <!-- Project 4: Kenetics -->
+                <div class="project-card" onclick="openModal('kenetics')">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img">
+                    <div class="p-title">Kenetics</div>
+                    <div style="color:var(--accent)">Therapy UI/UX</div>
+                    <div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+
+                <!-- Duplicates for Marquee Loop -->
+                <div class="project-card" onclick="openModal('mamas')"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img"><div class="p-title">Mamas Compass</div><div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div></div>
+                <div class="project-card" onclick="openModal('mead')"><img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img"><div class="p-title">Mead Rewards</div><div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div></div>
+                <div class="project-card" onclick="openModal('codesquad')"><img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img"><div class="p-title">CodeSquad.ai</div><div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div></div>
+                <div class="project-card" onclick="openModal('kenetics')"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="p-img"><div class="p-title">Kenetics</div><div class="case-study-link">View Case Study <i class="fa-solid fa-arrow-right"></i></div></div>
+            </div>
+        </div>
+
+        <!-- View All Projects Button -->
+        <div class="portfolio-cta-box">
+            <span class="cta-label">Interested in more details?</span>
+            <a href="projects.html" class="btn btn-primary">View All Projects</a>
+        </div>
+    </section>
+
+    <!-- ARSENAL -->
+    <div class="arsenal-sec">
+        <div class="sec-head">
+            <span class="sec-sub">The Arsenal</span>
+            <h2 class="sec-title">Core Expertise</h2>
+        </div>
+        <div class="arsenal-wrap">
+            <div class="arsenal-track">
+                <div class="skill-card"><i class="fa-brands fa-react"></i><span>React.js</span></div>
+                <div class="skill-card"><i class="fa-brands fa-figma"></i><span>Figma</span></div>
+                <div class="skill-card"><i class="fa-brands fa-node-js"></i><span>Node.js</span></div>
+                <div class="skill-card"><i class="fa-brands fa-python"></i><span>Python</span></div>
+                <div class="skill-card"><i class="fa-brands fa-wordpress"></i><span>WordPress</span></div>
+                <div class="skill-card"><i class="fa-solid fa-database"></i><span>MongoDB</span></div>
+                <div class="skill-card"><i class="fa-brands fa-js"></i><span>JavaScript</span></div>
+                <div class="skill-card"><i class="fa-solid fa-wind"></i><span>Tailwind</span></div>
+                <!-- Duplicates -->
+                <div class="skill-card"><i class="fa-brands fa-react"></i><span>React.js</span></div>
+                <div class="skill-card"><i class="fa-brands fa-figma"></i><span>Figma</span></div>
+                <div class="skill-card"><i class="fa-brands fa-node-js"></i><span>Node.js</span></div>
+                <div class="skill-card"><i class="fa-brands fa-python"></i><span>Python</span></div>
+                <div class="skill-card"><i class="fa-brands fa-wordpress"></i><span>WordPress</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPERIENCE & EDUCATION -->
+    <section id="experience" class="experience-section">
+        <div class="sec-head">
+            <span class="sec-sub">The Journey</span>
+            <h2 class="sec-title">Experience & Education</h2>
+        </div>
+        <div class="timeline-container">
+            <div class="timeline-line-svg">
+                <svg class="svg-line" width="2" height="100%">
+                    <line x1="0" y1="0" x2="0" y2="100%" stroke="currentColor" stroke-width="2" />
+                </svg>
+            </div>
+
+            <!-- CodeSquad -->
+            <div class="exp-item">
+                <div class="exp-dot"></div>
+                <div class="exp-date">Oct 2024 – Present</div>
+                <h3 class="exp-role">UI/UX Designer | Frontend Developer</h3>
+                <div class="exp-comp">CodeSquad, Lahore (Onsite)</div>
+                <p style="color:var(--text-muted)">Applied advanced React.js and Next.js to develop responsive components. Created reusable Figma design systems, streamlining workflows. Conducted user testing to refine designs.</p>
+            </div>
+
+            <!-- Fiverr -->
+            <div class="exp-item">
+                <div class="exp-dot"></div>
+                <div class="exp-date">June 2025 – Present</div>
+                <h3 class="exp-role">Freelance UI/UX - SaaS & Web Applications</h3>
+                <div class="exp-comp">Fiverr, Remote</div>
+                <p style="color:var(--text-muted)">Designed 10+ SaaS applications from wireframes to high-fidelity prototypes. Enhanced user engagement by 40%. Delivered WCAG-compliant designs with 4.9/5 client satisfaction.</p>
+            </div>
+
+            <!-- Apex Careers -->
+            <div class="exp-item">
+                <div class="exp-dot"></div>
+                <div class="exp-date">May 2024 – Oct 2024</div>
+                <h3 class="exp-role">Recruitment Executive</h3>
+                <div class="exp-comp">Apex Careers, Lahore (Onsite)</div>
+                <p style="color:var(--text-muted)">Managed end-to-end talent acquisition. Maintained candidate databases using MS Office and improved hiring efficiency by 25%.</p>
+            </div>
+
+            <!-- Education -->
+            <div class="exp-item">
+                <div class="exp-dot edu-dot">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="exp-date">2024 – 2028</div>
+                <h3 class="exp-role">Bachelor of Science in Software Engineering</h3>
+                <div class="exp-comp">University of Central Punjab (UCP), Lahore</div>
+                <p style="color:var(--text-muted)">Currently pursuing a comprehensive degree in software engineering with strong focus on software development principles, Java programming, and Python. Gaining practical experience in object-oriented programming, data structures, and algorithms.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section class="cert-wrap">
+        <div class="sec-head">
+            <span class="sec-sub">Validation</span>
+            <h2 class="sec-title">Certifications</h2>
+        </div>
+        <!-- Speed reduced to 30s in CSS -->
+        <div class="cert-track">
+            <div class="cert-card"><i class="fa-brands fa-microsoft cert-icon"></i><div><div style="font-weight: 700;">UI/UX Design Specialization</div><div style="font-size: 0.9rem; color: var(--text-muted);">Microsoft</div></div></div>
+            <div class="cert-card"><i class="fa-brands fa-microsoft cert-icon"></i><div><div style="font-weight: 700;">Frontend Development</div><div style="font-size: 0.9rem; color: var(--text-muted);">Microsoft</div></div></div>
+            <div class="cert-card"><i class="fa-solid fa-pen-nib cert-icon"></i><div><div style="font-weight: 700;">Figma Mastery & Web Design</div><div style="font-size: 0.9rem; color: var(--text-muted);">Adobe</div></div></div>
+            <div class="cert-card"><i class="fa-solid fa-pen-nib cert-icon"></i><div><div style="font-weight: 700;">Graphic Design Specialization</div><div style="font-size: 0.9rem; color: var(--text-muted);">Packt</div></div></div>
+            <div class="cert-card"><i class="fa-brands fa-meta cert-icon"></i><div><div style="font-weight: 700;">React Full Course</div><div style="font-size: 0.9rem; color: var(--text-muted);">Meta</div></div></div>
+            <div class="cert-card"><i class="fa-solid fa-code cert-icon"></i><div><div style="font-weight: 700;">MERN Stack</div><div style="font-size: 0.9rem; color: var(--text-muted);">Packt</div></div></div>
+            
+            <!-- Duplicates -->
+            <div class="cert-card"><i class="fa-brands fa-microsoft cert-icon"></i><div><div style="font-weight: 700;">UI/UX Design Specialization</div></div></div>
+            <div class="cert-card"><i class="fa-brands fa-microsoft cert-icon"></i><div><div style="font-weight: 700;">Frontend Development</div></div></div>
+            <div class="cert-card"><i class="fa-solid fa-pen-nib cert-icon"></i><div><div style="font-weight: 700;">Figma Mastery</div></div></div>
+            <div class="cert-card"><i class="fa-brands fa-meta cert-icon"></i><div><div style="font-weight: 700;">React Full Course</div></div></div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact-section">
+        <span class="sec-sub">The Finale</span>
+        <h2 class="sec-title">Let's Connect</h2>
+        <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto;">Ready to create intuitive, visually compelling digital solutions?</p>
+        <a href="mailto:faisalkhan544814@gmail.com" class="email-display">faisalkhan544814@gmail.com</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-stats">
+            <div class="f-stat-item">
+                <span class="f-stat-number">50+</span>
+                <span class="f-stat-label">Projects Completed</span>
+            </div>
+            <div class="f-stat-item">
+                <span class="f-stat-number">4.9/5</span>
+                <span class="f-stat-label">Client Satisfaction</span>
+            </div>
+            <div class="f-stat-item">
+                <span class="f-stat-number">40%</span>
+                <span class="f-stat-label">Engagement Increase</span>
+            </div>
+        </div>
+
+        <div class="footer-container">
+            <div class="f-brand">
+                <h2>FAISAL.KHAN</h2>
+                <p>Microsoft and Adobe certified professional. Leveraging cutting-edge technologies, particularly AI/ML, to drive innovation in digital product design.</p>
+                <div class="social-row">
+                    <a href="https://www.linkedin.com/in/faisal-arslan-khan" class="social-icon" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="https://github.com/faisukhan01" class="social-icon" target="_blank"><i class="fa-brands fa-github"></i></a>
+                    <a href="mailto:faisalkhan544814@gmail.com" class="social-icon"><i class="fa-solid fa-envelope"></i></a>
+                </div>
+            </div>
+            <div class="f-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#work">Work</a></li>
+                    <li><a href="#experience">Experience</a></li>
+                </ul>
+            </div>
+            <div class="f-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="#">UI/UX Design</a></li>
+                    <li><a href="#">Frontend Dev</a></li>
+                    <li><a href="#">AI Integration</a></li>
+                    <li><a href="#">WordPress</a></li>
+                </ul>
+            </div>
+            <div class="f-col">
+                <h4>Contact</h4>
+                <p style="color:var(--text-muted)">Township, Lahore<br>Pakistan</p>
+                <p style="margin-top: 10px; color:var(--text-muted)">+92 315 4025350</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 Faisal Arslan Khan. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- PROJECT MODAL -->
+    <div class="modal-overlay" id="project-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <img src="" alt="Project Image" class="modal-img" id="m-img">
+            </div>
+            <div class="modal-close-btn" onclick="forceCloseModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </div>
+            <div class="modal-body">
+                <div class="modal-top-row">
+                    <h2 class="modal-title" id="m-title">Project Title</h2>
+                </div>
+                <div class="modal-tags" id="m-tags">
+                    <!-- Tags injected via JS -->
+                </div>
+                <p class="modal-desc" id="m-desc">Project description goes here...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SERVICES MODAL (New) -->
+    <div class="modal-overlay" id="services-modal" onclick="closeServicesModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <!-- Abstract service image or gradient -->
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--bg-color) 0%, #eee 100%); display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-layer-group" style="font-size: 5rem; color: var(--accent); opacity: 0.5;"></i>
+                </div>
+            </div>
+            <div class="modal-close-btn" onclick="forceCloseServicesModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </div>
+            <div class="modal-body">
+                <div class="modal-top-row">
+                    <h2 class="modal-title">All Services</h2>
+                </div>
+                <ul class="services-list">
+                    <li>
+                        <div class="s-head"><i class="fa-solid fa-pen-ruler s-icon"></i><div class="s-title">UI/UX Design</div></div>
+                        <p class="s-desc">Comprehensive design process including user research, wireframing, high-fidelity prototyping, and usability testing using Figma and Adobe XD.</p>
+                    </li>
+                    <li>
+                        <div class="s-head"><i class="fa-solid fa-code s-icon"></i><div class="s-title">Frontend Development</div></div>
+                        <p class="s-desc">Building responsive, high-performance websites using React.js, Next.js, and Tailwind CSS. Focus on clean code and SEO optimization.</p>
+                    </li>
+                    <li>
+                        <div class="s-head"><i class="fa-solid fa-brain s-icon"></i><div class="s-title">AI Integration</div></div>
+                        <p class="s-desc">Implementing custom AI/ML solutions into web apps to automate tasks, provide personalized recommendations, and analyze user behavior.</p>
+                    </li>
+                    <li>
+                        <div class="s-head"><i class="fa-brands fa-wordpress s-icon"></i><div class="s-title">WordPress Solutions</div></div>
+                        <p class="s-desc">Custom theme development, plugin customization, and performance optimization for content-heavy sites and e-commerce stores.</p>
+                    </li>
+                    <li>
+                        <div class="s-head"><i class="fa-solid fa-shapes s-icon"></i><div class="s-title">Design Systems</div></div>
+                        <p class="s-desc">Creating scalable design systems with reusable components, ensuring consistency across large products and teams.</p>
+                    </li>
+                    <li>
+                        <div class="s-head"><i class="fa-solid fa-universal-access s-icon"></i><div class="s-title">Accessibility Audits</div></div>
+                        <p class="s-desc">Ensuring your digital products meet WCAG 2.1 AA standards, making them usable for everyone, regardless of disability.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- THEME TOGGLE ---
+        const themeBtn = document.getElementById('theme-toggle');
+        const icon = themeBtn.querySelector('i');
+        const html = document.documentElement;
+        
+        // Initialize icon state based on default HTML attribute (light)
+        if (html.getAttribute('data-theme') === 'light') {
+            icon.className = 'fa-solid fa-moon'; // Moon to switch to dark
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            
+            // Logic: If next is dark, show Sun. If next is light, show Moon.
+            icon.className = next === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+
+        // --- MOBILE MENU TOGGLE ---
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('nav-links');
+        const hamburgerIcon = hamburger.querySelector('i');
+        const body = document.body;
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            if(navLinks.classList.contains('active')) {
+                hamburgerIcon.classList.remove('fa-bars');
+                hamburgerIcon.classList.add('fa-xmark');
+                body.classList.add('menu-open');
+            } else {
+                hamburgerIcon.classList.remove('fa-xmark');
+                hamburgerIcon.classList.add('fa-bars');
+                body.classList.remove('menu-open');
+            }
+        });
+
+        function closeMenuAndScroll(id) {
+            if(navLinks.classList.contains('active')) {
+                navLinks.classList.remove('active');
+                hamburgerIcon.classList.remove('fa-xmark');
+                hamburgerIcon.classList.add('fa-bars');
+                body.classList.remove('menu-open');
+            }
+            scrollToSection(id);
+        }
+
+        // --- SCROLL EFFECTS ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            tl.to('.hero-intro', { opacity: 1, y: 0, duration: 1, ease: "power3.out" })
+              .to('.hero-title', { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, "-=0.6")
+              .to('.hero-role', { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.8")
+              .to('.hero-tagline', { opacity: 1, x: 0, duration: 1, ease: "power3.out" }, "-=0.8")
+              .to('.cta-group', { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.8")
+              .to('.hero-image-container', { opacity: 1, scale: 1, duration: 1.5, ease: "power3.out" }, "-=1");
+        });
+
+        gsap.to(".svg-line", {
+            strokeDashoffset: 0,
+            scrollTrigger: { trigger: "#experience", start: "top center", end: "bottom center", scrub: 1 },
+            ease: "none"
+        });
+
+        gsap.utils.toArray('.exp-item').forEach(item => {
+            ScrollTrigger.create({ trigger: item, start: "top 80%", onEnter: () => item.classList.add('visible') });
+        });
+
+        function scrollToSection(id) { lenis.scrollTo(document.getElementById(id)); }
+
+        // --- ANIMATED NETWORK BACKGROUND ---
+        const canvas = document.getElementById('network-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5; this.size = Math.random() * 2;
+            }
+            update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > width) this.vx *= -1; if (this.y < 0 || this.y > height) this.vy *= -1; }
+            draw() { ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-muted'); ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+        
+        // UPDATED: Reduced particle counts
+        let particleCount = window.innerWidth < 768 ? 28 : 65;
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            const accent = getComputedStyle(document.body).getPropertyValue('--accent');
+            ctx.strokeStyle = accent; ctx.lineWidth = 0.5;
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update(); particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x; const dy = particles[i].y - particles[j].y; const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 220) {
+                        ctx.beginPath(); ctx.globalAlpha = 1 - distance / 220; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            } requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- PROJECT MODAL LOGIC ---
+        const projectData = {
+            'mamas': {
+                title: 'Mamas Compass',
+                desc: 'Designed and developed a comprehensive e-commerce platform with AI integration for personalized product recommendations. Created intuitive user flows from product discovery to checkout, implementing a seamless shopping experience. Developed responsive UI components with Next.js, ensuring fast loading times and smooth interactions.',
+                img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Next.js', 'React', 'AI/ML', 'Tailwind CSS']
+            },
+            'mead': {
+                title: 'Mead Rewards',
+                desc: 'Designed a mobile banking application focused on rewards and customer engagement. Created a gamified experience that encourages saving and responsible spending while providing easy access to banking services. Implemented biometric authentication and security features.',
+                img: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Mobile Design', 'React Native', 'UX Research', 'Prototyping']
+            },
+            'codesquad': {
+                title: 'CodeSquad.ai',
+                desc: 'Developed a professional website for a software company using WordPress for easy content management. Created a modern, tech-focused design that showcases company expertise and services. Implemented interactive elements and smooth scrolling.',
+                img: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['WordPress', 'PHP', 'Custom CSS', 'JavaScript', 'SEO Optimization']
+            },
+            'kenetics': {
+                title: 'Kenetics',
+                desc: 'Focused on creating an empathetic, accessible UI/UX design for the Kenetics therapy platform. Designed interfaces that accommodate various accessibility requirements and convey trustworthiness. Created a calming digital environment.',
+                img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Inclusive Design', 'User Research', 'Prototyping']
+            }
+        };
+
+        const modal = document.getElementById('project-modal');
+        const mTitle = document.getElementById('m-title');
+        const mDesc = document.getElementById('m-desc');
+        const mTags = document.getElementById('m-tags');
+        const mImg = document.getElementById('m-img');
+
+        function openModal(projectId) {
+            const data = projectData[projectId];
+            if(data) {
+                mTitle.innerText = data.title;
+                mDesc.innerText = data.desc;
+                mImg.src = data.img;
+                mTags.innerHTML = data.tech.map(t => `<span class="modal-tag">${t}</span>`).join('');
+                modal.classList.add('active');
+                lenis.stop();
+            }
+        }
+
+        function closeModal(e) {
+            if (e.target === modal) {
+                forceCloseModal();
+            }
+        }
+
+        function forceCloseModal() {
+            modal.classList.remove('active');
+            lenis.start();
+        }
+
+        // --- SERVICES MODAL LOGIC ---
+        const servicesModal = document.getElementById('services-modal');
+
+        function openServicesModal() {
+            servicesModal.classList.add('active');
+            lenis.stop();
+        }
+
+        function closeServicesModal(e) {
+            if (e.target === servicesModal) {
+                forceCloseServicesModal();
+            }
+        }
+
+        function forceCloseServicesModal() {
+            servicesModal.classList.remove('active');
+            lenis.start();
+        }
+    </script>
+</body>
+</html>

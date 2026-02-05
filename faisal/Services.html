@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services | Faisal Arslan Khan</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP & Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <style>
+        /* --- VARIABLES (DEFAULT: LIGHT) --- */
+        :root {
+            --bg-color: #ffffff;
+            --bg-secondary: rgba(255, 255, 255, 0.0); 
+            --text-main: #111111;
+            --text-muted: #555555;
+            --accent: #0044ff;
+            --accent-glow: rgba(0, 68, 255, 0.4);
+            --border-color: #e0e0e0;
+        }
+
+        /* --- VARIABLES (THEME: DARK) --- */
+        [data-theme="dark"] {
+            --bg-color: #000000;
+            --bg-secondary: rgba(0, 0, 0, 0.0);
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --accent: #00e5ff;
+            --accent-glow: rgba(0, 229, 255, 0.6);
+            --border-color: #222;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { scroll-behavior: auto; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- WIRING CANVAS --- */
+        #network-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; opacity: 0.6; pointer-events: none;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%; z-index: 9999;
+            padding: 20px 60px; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.4s ease; 
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px); 
+            border-bottom: 1px solid transparent;
+        }
+        
+        .navbar.scrolled {
+            padding: 15px 60px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-logo {
+            font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.5rem;
+            letter-spacing: 1px; text-transform: uppercase;
+            border: 1px solid var(--border-color); padding: 10px 20px; display: inline-block;
+            background: var(--bg-color);
+            cursor: pointer; text-decoration: none; color: var(--text-main);
+        }
+        .brand-logo span { color: var(--accent); }
+        
+        .nav-links { 
+            display: flex; 
+            gap: 40px; 
+            list-style: none; 
+            padding-left: 0; 
+        }
+        .nav-link { font-size: 0.95rem; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; color: var(--text-main); text-decoration: none;}
+        .nav-link:hover { color: var(--accent); letter-spacing: 2px; }
+
+        .theme-btn {
+            background: rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); transition: 0.3s; margin-left: 20px;
+        }
+        [data-theme="dark"] .theme-btn { background: rgba(255, 255, 255, 0.05); }
+        .theme-btn:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+
+        .hamburger {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-left: 20px;
+        }
+
+        /* --- AESTHETIC HERO (Transparent Background) --- */
+        .page-header {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            /* Background removed to show wires */
+            background: transparent; 
+            padding: 120px 20px 80px;
+        }
+
+        /* Subtle glass wrapper for text readability over wires */
+        .hero-content-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            /* Very subtle blur to make text readable while showing wires */
+            background: color-mix(in srgb, var(--bg-color), 85%);
+            backdrop-filter: blur(8px);
+            padding: 60px 40px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--accent);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+        }
+        
+        .page-title span {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        .page-desc {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 40px;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            padding: 16px 40px;
+            background: var(--text-main);
+            color: var(--bg-color);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .hero-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        /* --- SERVICES SECTION --- */
+        .services-section {
+            padding: 100px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 30px;
+            margin-bottom: 100px;
+        }
+
+        .service-card {
+            background: color-mix(in srgb, var(--bg-color), transparent 70%);
+            border: 1px solid var(--border-color);
+            padding: 50px 40px; /* Increased padding for larger size */
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 380px; /* Ensuring uniform larger length */
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 50px -10px rgba(0,0,0,0.15);
+            background: color-mix(in srgb, var(--bg-color), transparent 90%);
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .service-card:hover::before { transform: scaleX(1); }
+
+        .service-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 30px;
+            transition: 0.3s;
+            width: 60px; height: 60px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.03);
+        }
+        [data-theme="dark"] .service-icon { background: rgba(255,255,255,0.03); }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.1) rotate(-5deg);
+            text-shadow: 0 0 25px var(--accent-glow);
+        }
+
+        .service-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .service-desc {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1rem;
+            margin-top: auto; /* Pushes content up */
+        }
+
+        /* --- MILESTONES SECTION (2 Cards) --- */
+        .milestones-section {
+            padding: 100px 20px;
+            background: color-mix(in srgb, var(--bg-color), transparent 50%);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .milestones-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 50px;
+        }
+
+        .milestone-card {
+            text-align: center;
+            padding: 50px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: color-mix(in srgb, var(--bg-color), transparent 40%);
+            transition: 0.3s;
+        }
+        .milestone-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .milestone-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 6rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+            margin-bottom: 10px;
+            display: block;
+            background: linear-gradient(to bottom, var(--text-main), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .milestone-label {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: block;
+        }
+        .milestone-desc {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* --- FOOTER --- */
+        footer { 
+            padding: 80px 40px 40px 40px; 
+            border-top: 1px solid var(--border-color); 
+            background: #f9f9f9; 
+            color: #111; 
+            position: relative;
+            z-index: 2;
+        }
+        [data-theme="dark"] footer { background: var(--bg-color); color: #fff; }
+
+        .footer-content {
+            max-width: 1200px; margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 30px;
+        }
+        
+        .footer-logo {
+            font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--text-main);
+        }
+        .footer-logo span { color: var(--accent); }
+
+        .social-row { display: flex; gap: 20px; }
+        .social-icon { 
+            width: 45px; height: 45px; border: 1px solid var(--border-color); 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.2rem; color: var(--text-main); transition: 0.3s; border-radius: 50%;
+        }
+        .social-icon:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-5px); }
+
+        .footer-bottom {
+            margin-top: 50px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+            color: var(--text-muted); font-size: 0.8rem;
+            width: 100%;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .hamburger { display: block; z-index: 10001; }
+            
+            .nav-links {
+                display: flex;
+                position: fixed;
+                top: 0;
+                right: -100%; 
+                width: 75%;
+                height: 100vh;
+                background: var(--bg-color);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 30px;
+                transition: 0.4s ease-in-out;
+                box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+                border-left: 1px solid var(--border-color);
+                z-index: 10000;
+            }
+            
+            .nav-links.active { right: 0; }
+            .nav-link { font-size: 1.2rem; }
+            .theme-btn { margin-left: auto; margin-right: 15px; }
+            body.menu-open { overflow: hidden; }
+
+            .services-grid { grid-template-columns: 1fr; }
+            .milestones-grid { grid-template-columns: 1fr; }
+            
+            .page-header { padding: 100px 15px 60px; min-height: 80vh; }
+            .hero-content-wrapper { padding: 40px 20px; }
+            .page-title { font-size: 2.5rem; }
+            .service-card { min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WIRING ANIMATION -->
+    <canvas id="network-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="brand-logo">FAISAL<span>.KHAN</span></a>
+        
+        <!-- Desktop Nav -->
+        <ul class="nav-links" id="nav-links">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li><a href="index.html#about" class="nav-link">About</a></li>
+            <li class="nav-link" style="color:var(--accent)">Services</li>
+            <li><a href="index.html#work" class="nav-link">Work</a></li>
+            <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div style="display: flex; align-items: center;">
+            <!-- Theme Switcher -->
+            <button class="theme-btn" id="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+            
+            <!-- Hamburger Toggle -->
+            <div class="hamburger" id="hamburger">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AESTHETIC TRANSPARENT HERO -->
+    <header class="page-header">
+        <div class="hero-content-wrapper">
+            <div class="hero-badge">Full-Stack Creative</div>
+            <h1 class="page-title">
+                Design. Code.<br>
+                <span>Innovation.</span>
+            </h1>
+            <p class="page-desc">
+                Bridging the gap between imagination and engineering. I craft scalable, high-performance digital ecosystems using modern technologies and user-centric design.
+            </p>
+            <a href="#services" class="hero-btn">Explore Services</a>
+        </div>
+    </header>
+
+    <!-- SERVICES SECTION (12 Services with Expanded Descriptions) -->
+    <section class="services-section" id="services">
+        <div class="section-header">
+            <h2>Comprehensive Services</h2>
+            <p>From initial concept to final deployment, I provide end-to-end solutions tailored to modern business needs.</p>
+        </div>
+        
+        <div class="services-grid">
+            
+            <!-- 1. UI/UX Design -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-pen-ruler"></i></div>
+                <h3 class="service-title">UI/UX Design</h3>
+                <p class="service-desc">
+                    I specialize in creating intuitive user interfaces that bridge the gap between user needs and business goals. From initial wireframes and user flow mapping to high-fidelity interactive prototypes in Figma, I ensure every pixel serves a purpose. My design process focuses on usability, emotional engagement, and visual hierarchy.
+                </p>
+            </div>
+
+            <!-- 2. Frontend Development -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-code"></i></div>
+                <h3 class="service-title">Frontend Development</h3>
+                <p class="service-desc">
+                    Building pixel-perfect web applications using React.js and Next.js. I focus on component-based architecture to ensure scalability and maintainability. My code is optimized for SEO, performance, and accessibility, resulting in fast-loading, seamless user experiences across all modern browsers and devices.
+                </p>
+            </div>
+
+            <!-- 3. AI Integration -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-brain"></i></div>
+                <h3 class="service-title">AI Integration</h3>
+                <p class="service-desc">
+                    Leveraging the power of Artificial Intelligence to transform standard web apps into smart platforms. I implement machine learning models and LLM APIs to create personalized user experiences, predictive search, and automated content generation, keeping your product ahead of the technological curve.
+                </p>
+            </div>
+
+            <!-- 4. WordPress Solutions -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-brands fa-wordpress"></i></div>
+                <h3 class="service-title">WordPress Solutions</h3>
+                <p class="service-desc">
+                    Whether you need a custom theme from scratch or advanced plugin customization, I handle it all. I develop flexible CMS solutions that are easy for you to manage but robust enough to handle high traffic. I also specialize in Headless WordPress implementations using Next.js.
+                </p>
+            </div>
+
+            <!-- 5. Design Systems -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-shapes"></i></div>
+                <h3 class="service-title">Design Systems</h3>
+                <p class="service-desc">
+                    Creating scalable design tokens and component libraries (using tools like Storybook) to ensure consistency across large development teams. I establish a unified visual language for your brand, streamlining the handoff from design to development and speeding up future iterations.
+                </p>
+            </div>
+
+            <!-- 6. Accessibility Audits -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-universal-access"></i></div>
+                <h3 class="service-title">Accessibility Audits</h3>
+                <p class="service-desc">
+                    Ensuring your digital products meet WCAG 2.1 AA standards is a priority. I perform comprehensive audits to fix contrast issues, ARIA labels, and keyboard navigation, making your website usable and inclusive for everyone, regardless of their ability.
+                </p>
+            </div>
+
+            <!-- 7. SaaS Product Design -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-rocket"></i></div>
+                <h3 class="service-title">SaaS Product Design</h3>
+                <p class="service-desc">
+                    Specializing in complex dashboard designs for Software as a Service products. I simplify dense data visualization and intricate user workflows into clean, digestible interfaces. My focus is on reducing churn by making complex backend processes incredibly easy to navigate for end-users.
+                </p>
+            </div>
+
+            <!-- 8. API Integration -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-network-wired"></i></div>
+                <h3 class="service-title">API Integration</h3>
+                <p class="service-desc">
+                    Seamlessly connecting frontend interfaces to third-party services and databases. I have experience integrating payment gateways (Stripe), AI services (OpenAI), mapping tools, and authentication systems (Auth0) using REST or GraphQL, ensuring secure and efficient data flow.
+                </p>
+            </div>
+
+            <!-- 9. Performance Optimization -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                <h3 class="service-title">Performance Optimization</h3>
+                <p class="service-desc">
+                    Speed is a feature. I audit existing web applications to improve Core Web Vitals, reduce load times, and enhance the overall user experience. Techniques include code splitting, lazy loading images, and optimizing bundle sizes to ensure your site flies on mobile networks.
+                </p>
+            </div>
+
+            <!-- 10. Conversion Rate Optimization -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h3 class="service-title">CRO & Analytics</h3>
+                <p class="service-desc">
+                    I use data-driven design strategies to increase user retention and conversion rates. By analyzing user behavior via heatmaps and funnel analysis, I make UI/UX tweaks that guide users effectively toward your business goals, turning visitors into loyal customers.
+                </p>
+            </div>
+
+            <!-- 11. Mobile App Design -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <h3 class="service-title">Mobile App Design</h3>
+                <p class="service-desc">
+                    Designing intuitive mobile experiences for iOS and Android (React Native). I focus on touch interactions, gesture controls, and platform-specific guidelines to create native-like app experiences that feel fluid and responsive on every device screen size.
+                </p>
+            </div>
+
+            <!-- 12. Brand Identity -->
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-palette"></i></div>
+                <h3 class="service-title">Brand Identity</h3>
+                <p class="service-desc">
+                    Creating visual identities that resonate with your target audience. From logo design and color theory to typography systems, I build a comprehensive brand book that defines your digital presence and ensures consistency across all touchpoints.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- MILESTONES SECTION (2 Cards) -->
+    <section class="milestones-section">
+        <div class="milestones-grid">
+            
+            <!-- Milestone 1 -->
+            <div class="milestone-card">
+                <span class="milestone-number">50+</span>
+                <span class="milestone-label">Projects Delivered</span>
+                <p class="milestone-desc">A proven track record of successful launches across diverse industries including Fintech, E-commerce, and AI startups.</p>
+            </div>
+
+            <!-- Milestone 2 -->
+            <div class="milestone-card">
+                <span class="milestone-number">100%</span>
+                <span class="milestone-label">Client Satisfaction</span>
+                <p class="milestone-desc">Committed to clear communication, transparency, and high-quality delivery, ensuring every pixel meets your exact expectations.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">FAISAL<span>.KHAN</span></div>
+            <p style="color:var(--text-muted); max-width: 500px; margin-top: 10px;">Microsoft and Adobe certified professional. Leveraging cutting-edge technologies to drive innovation in digital product design.</p>
+            <div class="social-row">
+                <a href="https://www.linkedin.com/in/faisal-arslan-khan" class="social-icon" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+                <a href="https://github.com/faisukhan01" class="social-icon" target="_blank"><i class="fa-brands fa-github"></i></a>
+                <a href="mailto:faisalkhan544814@gmail.com" class="social-icon"><i class="fa-solid fa-envelope"></i></a>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2025 Faisal Arslan Khan. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- SMOOTH SCROLL (LENIS) ---
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- THEME TOGGLE ---
+        const themeBtn = document.getElementById('theme-toggle');
+        const icon = themeBtn.querySelector('i');
+        const html = document.documentElement;
+        
+        if (html.getAttribute('data-theme') === 'light') {
+            icon.className = 'fa-solid fa-moon';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            icon.className = next === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+
+        // --- MOBILE MENU TOGGLE ---
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('nav-links');
+        const hamburgerIcon = hamburger.querySelector('i');
+        const body = document.body;
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            if(navLinks.classList.contains('active')) {
+                hamburgerIcon.classList.remove('fa-bars');
+                hamburgerIcon.classList.add('fa-xmark');
+                body.classList.add('menu-open');
+            } else {
+                hamburgerIcon.classList.remove('fa-xmark');
+                hamburgerIcon.classList.add('fa-bars');
+                body.classList.remove('menu-open');
+            }
+        });
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                hamburgerIcon.classList.remove('fa-xmark');
+                hamburgerIcon.classList.add('fa-bars');
+                body.classList.remove('menu-open');
+            });
+        });
+
+        // --- SCROLL EFFECTS ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        // --- ANIMATED NETWORK BACKGROUND ---
+        const canvas = document.getElementById('network-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5; this.size = Math.random() * 2;
+            }
+            update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > width) this.vx *= -1; if (this.y < 0 || this.y > height) this.vy *= -1; }
+            draw() { ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-muted'); ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+        
+        let particleCount = window.innerWidth < 768 ? 28 : 65;
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            const accent = getComputedStyle(document.body).getPropertyValue('--accent');
+            ctx.strokeStyle = accent; ctx.lineWidth = 0.5;
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update(); particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x; const dy = particles[i].y - particles[j].y; const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 220) {
+                        ctx.beginPath(); ctx.globalAlpha = 1 - distance / 220; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            } requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

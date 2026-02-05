@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Projects | Faisal Arslan Khan</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --bg-color: #000000;
+            --bg-secondary: rgba(0, 0, 0, 0.65); 
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --accent: #00e5ff;
+            --accent-glow: rgba(0, 229, 255, 0.6);
+            --border-color: #222;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --bg-secondary: rgba(255, 255, 255, 0.75);
+            --text-main: #111111;
+            --text-muted: #555555;
+            --accent: #0044ff;
+            --accent-glow: rgba(0, 68, 255, 0.4);
+            --border-color: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { scroll-behavior: auto; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        /* --- WIRING CANVAS --- */
+        #network-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; opacity: 0.6; pointer-events: none;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%; z-index: 9999;
+            padding: 20px 60px; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.4s ease; 
+            background: var(--bg-color);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .navbar.scrolled {
+            padding: 15px 60px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .brand-logo {
+            font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.5rem;
+            letter-spacing: 1px; text-transform: uppercase;
+            border: 1px solid var(--border-color); padding: 10px 20px; display: inline-block;
+            background: var(--bg-color);
+            text-decoration: none;
+            color: var(--text-main);
+        }
+        .brand-logo span { color: var(--accent); }
+        
+        /* Center Links (Desktop) */
+        .nav-links { display: flex; gap: 40px; list-style: none; position: absolute; left: 50%; transform: translateX(-50%); }
+        .nav-link { font-size: 0.95rem; font-weight: 400; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; text-decoration: none; color: var(--text-main); }
+        .nav-link:hover { color: var(--accent); letter-spacing: 2px; }
+
+        /* Right Side Controls Container */
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); transition: 0.3s;
+            z-index: 10001; /* Above mobile menu */
+        }
+        .theme-btn:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+
+        /* Mobile Hamburger Toggle */
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 10001;
+            transition: color 0.3s;
+        }
+        .mobile-toggle:hover { color: var(--accent); }
+
+        /* --- MOBILE MENU OVERLAY --- */
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: var(--bg-color);
+            z-index: 9998; /* Just below navbar */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .mobile-menu-overlay.active {
+            transform: translateY(0);
+        }
+        .mobile-nav-link {
+            font-family: 'Manrope', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .mobile-nav-link:hover { color: var(--accent); }
+
+        /* --- PAGE HERO --- */
+        .page-hero {
+            padding: 160px 20px 80px;
+            text-align: center;
+            background: transparent; /* Transparent to show wires */
+        }
+        .page-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            margin-bottom: 20px;
+            color: var(--text-main);
+            /* Shadow for readability over wires */
+            text-shadow: 0 2px 20px var(--bg-color); 
+        }
+        .page-hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 16px 36px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+            border: none; 
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 4px;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff !important; 
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 229, 255, 0.5);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--text-muted);
+        }
+        .btn-secondary:hover {
+            border-color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+            transform: translateY(-4px);
+        }
+        [data-theme="light"] .btn-secondary { background: rgba(0,0,0,0.05); border-color: #000; color: #000; }
+        [data-theme="light"] .btn-secondary:hover { background: #000; color: #fff; border-color: #000; }
+
+        /* --- PROJECTS GRID --- */
+        .projects-section {
+            padding: 60px 20px 100px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .grid-head {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .grid-head h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+        .grid-head span {
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            /* Slight backdrop for readability over canvas */
+            backdrop-filter: blur(2px);
+        }
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        .card-img-wrapper {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+            filter: grayscale(100%);
+        }
+        .project-card:hover .card-img {
+            transform: scale(1.1);
+            filter: grayscale(0%);
+        }
+        .card-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .card-category {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-btn {
+            margin-top: auto;
+            align-self: flex-start;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.3s;
+        }
+        .project-card:hover .card-btn {
+            color: var(--accent);
+            gap: 10px;
+        }
+
+        /* --- FOOTER --- */
+        footer { 
+            padding: 60px 40px 20px 40px; 
+            border-top: 1px solid var(--border-color); 
+            background: var(--bg-color); 
+            color: #fff;
+            position: relative;
+            z-index: 2;
+        }
+        [data-theme="light"] footer { background: #f9f9f9; color: #111; }
+
+        .footer-container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .f-brand h2 { font-family: 'Playfair Display'; font-size: 2rem; margin-bottom: 20px; color: var(--accent); }
+        .f-brand p { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; }
+        .social-row { display: flex; gap: 15px; margin-top: 30px; }
+        .social-icon { width: 40px; height: 40px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: var(--text-main); transition: 0.3s; border-radius: 50%; text-decoration: none; }
+        .social-icon:hover { background: var(--accent); color: #000; border-color: var(--accent); transform: translateY(-3px); }
+        .footer-bottom { text-align: center; padding: 15px 0; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.7rem; margin-bottom: 0; opacity: 0.7; }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(10px);
+            z-index: 10000; display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            background: var(--bg-secondary); 
+            width: 100%; 
+            max-width: 600px; 
+            position: relative; transform: translateY(30px); transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex; flex-direction: column;
+            max-height: 90vh;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        .modal-header {
+            position: relative; height: 200px; flex-shrink: 0; overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: brightness(0.7); transition: 0.5s;
+        }
+        .modal-content:hover .modal-img { filter: brightness(1); transform: scale(1.05); }
+
+        .modal-close-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; cursor: pointer; transition: 0.3s; border: 1px solid rgba(255,255,255,0.2);
+            z-index: 2;
+        }
+        .modal-close-btn:hover { background: #fff; color: #000; transform: rotate(90deg); }
+
+        .modal-body { padding: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .modal-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .modal-title { font-family: 'Playfair Display'; font-size: 1.8rem; color: var(--text-main); line-height: 1; }
+        
+        .modal-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; }
+        .modal-tag { padding: 4px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 50px; font-size: 0.75rem; font-weight: 600; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; }
+        [data-theme="light"] .modal-tag { background: #fff; border-color: #ddd; }
+
+        .modal-desc { line-height: 1.7; color: var(--text-muted); margin-bottom: 0; font-size: 0.95rem; }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .navbar.scrolled { padding: 15px 20px; }
+            
+            .nav-links { display: none; }
+            .mobile-toggle { display: block; }
+            .nav-controls { gap: 10px; } /* Tighter spacing for mobile */
+            
+            .page-hero { padding: 120px 20px 60px; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .footer-container { grid-template-columns: 1fr; text-align: center; }
+            .social-row { justify-content: center; }
+            .modal-content { width: 100%; max-width: 90vw; max-height: 85vh; border-radius: 16px; transform: scale(0.9); }
+            .modal-overlay.active .modal-content { transform: scale(1); animation: mobilePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+            .modal-header { height: 150px; }
+            .modal-body { padding: 20px; }
+            .modal-title { font-size: 1.5rem; }
+        }
+        @keyframes mobilePop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WIRING ANIMATION -->
+    <canvas id="network-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <!-- Removed dot from KHAN -->
+        <a href="index.html" class="brand-logo">FAISAL<span>KHAN</span></a>
+        
+        <!-- Center Desktop Links -->
+        <ul class="nav-links">
+            <li class="nav-link" onclick="window.location.href='index.html'">Home</li>
+            <li class="nav-link" style="color: var(--accent);">Work</li>
+            <li class="nav-link" onclick="window.location.href='index.html#experience'">Experience</li>
+            <li class="nav-link" onclick="window.location.href='index.html#contact'">Contact</li>
+        </ul>
+
+        <!-- Right Side Controls (Mobile Toggle + Theme Toggle) -->
+        <div class="nav-controls">
+            <!-- Theme Toggle (Always Visible) -->
+            <button class="theme-btn" id="theme-toggle">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <!-- Mobile Hamburger Toggle (Visible only on mobile) -->
+            <button class="mobile-toggle" id="mobile-toggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MOBILE MENU OVERLAY -->
+    <div class="mobile-menu-overlay" id="mobile-menu">
+        <a href="index.html" class="mobile-nav-link">Home</a>
+        <a href="#" class="mobile-nav-link" style="color: var(--accent);">Work</a>
+        <a href="index.html#experience" class="mobile-nav-link">Experience</a>
+        <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+    </div>
+
+    <!-- HERO SECTION -->
+    <header class="page-hero">
+        <h1>Selected Works</h1>
+        <p>A comprehensive showcase of 12 diverse projects, ranging from AI-powered e-commerce and banking apps to accessible therapy platforms.</p>
+        <div class="hero-buttons">
+            <a href="mailto:faisalkhan544814@gmail.com" class="btn btn-primary">Get in Touch</a>
+            <a href="#" class="btn btn-secondary">
+                <i class="fa-solid fa-download"></i> Download CV
+            </a>
+        </div>
+    </header>
+
+    <!-- PROJECTS GRID SECTION -->
+    <section class="projects-section">
+        <div class="grid-head">
+            <span>Portfolio</span>
+            <h2>All Projects</h2>
+        </div>
+
+        <div class="projects-grid">
+            
+            <!-- Project 1: Mamas Compass (Dev) -->
+            <div class="project-card" onclick="openModal('mamas-dev')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Mamas Compass" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">E-Commerce</span>
+                    <h3 class="card-title">Mamas Compass (Dev)</h3>
+                    <p class="card-desc">AI Integrated Store with personalized product recommendations and seamless shopping experience.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 2: Mamas Compass (Design) -->
+            <div class="project-card" onclick="openModal('mamas-des')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1586717791821-3f44a5638d48?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Mamas Compass Design" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">UI/UX Design</span>
+                    <h3 class="card-title">Mamas Compass (Design)</h3>
+                    <p class="card-desc">Exclusive UI/UX focus: User research, wireframing, and high-fidelity prototyping for e-commerce.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 3: Frontline Dental (Dev) -->
+            <div class="project-card" onclick="openModal('frontline-dev')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Frontline Dental" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">Healthcare</span>
+                    <h3 class="card-title">Frontline Dental (Dev)</h3>
+                    <p class="card-desc">AI Integrated website with appointment scheduling and interactive treatment visualizations.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 4: Frontline Dental (Design) -->
+            <div class="project-card" onclick="openModal('frontline-des')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Frontline Dental Design" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">UI/UX Design</span>
+                    <h3 class="card-title">Frontline Dental (Design)</h3>
+                    <p class="card-desc">Creating a calming, professional digital environment addressing patient anxieties.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 5: Mead Rewards (Design) -->
+            <div class="project-card" onclick="openModal('mead-des')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Mead Rewards" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">Mobile Design</span>
+                    <h3 class="card-title">Mead Rewards (Design)</h3>
+                    <p class="card-desc">Gamified banking application design focused on rewards and customer engagement.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 6: Mead Rewards (Frontend) -->
+            <div class="project-card" onclick="openModal('mead-dev')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Mead Rewards Dev" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">Frontend Dev</span>
+                    <h3 class="card-title">Mead Rewards (App)</h3>
+                    <p class="card-desc">Fully functional mobile app with banking API integration and biometric security features.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 7: CodeSquad.ai (Dev) -->
+            <div class="project-card" onclick="openModal('codesquad-dev')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="CodeSquad" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">WordPress</span>
+                    <h3 class="card-title">CodeSquad.ai (Dev)</h3>
+                    <p class="card-desc">Professional software company website with CMS and SEO optimization.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 8: CodeSquad.ai (Design) -->
+            <div class="project-card" onclick="openModal('codesquad-des')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="CodeSquad Design" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">UI/UX Design</span>
+                    <h3 class="card-title">CodeSquad.ai (Design)</h3>
+                    <p class="card-desc">Experience design focusing on converting visitors into clients with clear IA.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 9: Punjab Dental Surgery -->
+            <div class="project-card" onclick="openModal('punjab-dental')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1629909615184-74f495363b67?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Punjab Dental" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">WordPress</span>
+                    <h3 class="card-title">Punjab Dental Surgery</h3>
+                    <p class="card-desc">Custom WordPress theme for a dental surgery practice with booking functionality.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 10: Kenetics (Dev) -->
+            <div class="project-card" onclick="openModal('kenetics-dev')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Kenetics" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">Web App</span>
+                    <h3 class="card-title">Kenetics (Dev)</h3>
+                    <p class="card-desc">Modern therapy practice website with AI chatbot integration for client support.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 11: Kenetics (Design) -->
+            <div class="project-card" onclick="openModal('kenetics-des')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1516962215378-7fa2e137ae93?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Kenetics Design" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">UI/UX Design</span>
+                    <h3 class="card-title">Kenetics (Design)</h3>
+                    <p class="card-desc">Empathetic, accessible design accommodating various requirements to convey trust.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- Project 12: Power BI -->
+            <div class="project-card" onclick="openModal('powerbi')">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Power BI" class="card-img">
+                </div>
+                <div class="card-content">
+                    <span class="card-category">Data Viz</span>
+                    <h3 class="card-title">Power BI Integrated UI</h3>
+                    <p class="card-desc">Comprehensive UI solution for Power BI, presenting complex data in actionable formats.</p>
+                    <span class="card-btn">View Case Study <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="f-brand">
+                <h2>FAISAL.KHAN</h2>
+                <p>Architecting the future with precision, passion, and clean code. Building digital experiences that matter.</p>
+                <div class="social-row">
+                    <a href="https://www.linkedin.com/in/faisal-arslan-khan-a3140232a/" class="social-icon" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="https://github.com/faisukhan01" class="social-icon" target="_blank"><i class="fa-brands fa-github"></i></a>
+                    <a href="https://www.instagram.com/faisu._khan01/" class="social-icon" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 Faisal Arslan Khan. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="project-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <img src="" alt="Project Image" class="modal-img" id="m-img">
+            </div>
+            <div class="modal-close-btn" onclick="forceCloseModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </div>
+            <div class="modal-body">
+                <div class="modal-top-row">
+                    <h2 class="modal-title" id="m-title">Project Title</h2>
+                </div>
+                <div class="modal-tags" id="m-tags">
+                    <!-- Tags injected via JS -->
+                </div>
+                <p class="modal-desc" id="m-desc">Project description goes here...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- Theme Toggle Logic ---
+        const themeBtn = document.getElementById('theme-toggle');
+        const icon = themeBtn.querySelector('i');
+        const html = document.documentElement;
+        
+        themeBtn.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            icon.className = next === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+
+        // --- Navbar Scroll ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        // --- Mobile Menu Logic ---
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+        const mobileMenuIcon = mobileToggle.querySelector('i');
+
+        mobileToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            // Toggle Icon
+            if(mobileMenu.classList.contains('active')) {
+                mobileMenuIcon.classList.remove('fa-bars');
+                mobileMenuIcon.classList.add('fa-xmark');
+                lenis.stop();
+            } else {
+                mobileMenuIcon.classList.remove('fa-xmark');
+                mobileMenuIcon.classList.add('fa-bars');
+                lenis.start();
+            }
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                mobileMenuIcon.classList.remove('fa-xmark');
+                mobileMenuIcon.classList.add('fa-bars');
+                lenis.start();
+            });
+        });
+
+        // --- Background Animation ---
+        const canvas = document.getElementById('network-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5; this.size = Math.random() * 2;
+            }
+            update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > width) this.vx *= -1; if (this.y < 0 || this.y > height) this.vy *= -1; }
+            draw() { ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-muted'); ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+        
+        // PARTICLE COUNT UPDATE: 65 for web, 30 for mobile
+        const particleCount = window.innerWidth < 768 ? 30 : 65;
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            const accent = getComputedStyle(document.body).getPropertyValue('--accent');
+            ctx.strokeStyle = accent; ctx.lineWidth = 0.5;
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update(); particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x; const dy = particles[i].y - particles[j].y; const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 220) {
+                        ctx.beginPath(); ctx.globalAlpha = 1 - distance / 220; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            } requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- PROJECT DATA ---
+        const projectData = {
+            'mamas-dev': {
+                title: 'Mamas Compass (Ecommerce AI)',
+                desc: 'Designed and developed a comprehensive e-commerce platform with AI integration for personalized product recommendations. Created intuitive user flows from product discovery to checkout, implementing a seamless shopping experience. Developed responsive UI components with Next.js, ensuring fast loading times and smooth interactions.',
+                img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Next.js', 'React', 'AI/ML', 'Tailwind CSS']
+            },
+            'mamas-des': {
+                title: 'Mamas Compass (UI/UX Design)',
+                desc: 'Focused exclusively on UI/UX design aspects of Mamas Compass platform. Conducted extensive user research to understand pain points in e-commerce experience. Created comprehensive wireframes and high-fidelity prototypes, iterating based on user feedback.',
+                img: 'https://images.unsplash.com/photo-1586717791821-3f44a5638d48?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Adobe XD', 'User Research', 'Prototyping', 'Design Systems']
+            },
+            'frontline-dev': {
+                title: 'Frontline Dental (AI Website)',
+                desc: 'Developed a modern website for a dental clinic with AI-powered appointment scheduling and patient management. Designed clean, professional interfaces that convey trust and expertise. Implemented interactive treatment visualizations to help patients understand procedures.',
+                img: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Next.js', 'React', 'Figma', 'AI Integration', 'Node.js']
+            },
+            'frontline-des': {
+                title: 'Frontline Dental (UI/UX Design)',
+                desc: 'Spearheaded UI/UX design for Frontline Dental, focusing on creating a calming, professional digital environment for patients. Developed user personas and journey maps to address patient anxieties about dental visits. Designed an intuitive appointment booking flow.',
+                img: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'User Research', 'Wireframing', 'Prototyping', 'Visual Design']
+            },
+            'mead-des': {
+                title: 'Mead Rewards (Banking App Design)',
+                desc: 'Designed a mobile banking application focused on rewards and customer engagement. Created a gamified experience that encourages saving and responsible spending while providing easy access to banking services. Implemented biometric authentication and security features.',
+                img: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Mobile Design', 'React Native', 'UX Research', 'Prototyping']
+            },
+            'mead-dev': {
+                title: 'Mead Rewards (Frontend App)',
+                desc: 'Transformed Mead Rewards UI/UX designs into a fully functional mobile application. Implemented responsive components that work seamlessly across different screen sizes. Integrated with banking APIs for real-time account information and transactions.',
+                img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['React Native', 'JavaScript', 'CSS', 'API Integration', 'Animations']
+            },
+            'codesquad-dev': {
+                title: 'CodeSquad.ai (Company Website)',
+                desc: 'Developed a professional website for a software company using WordPress for easy content management. Created a modern, tech-focused design that showcases company expertise and services. Implemented interactive elements and smooth scrolling.',
+                img: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['WordPress', 'PHP', 'Custom CSS', 'JavaScript', 'SEO Optimization']
+            },
+            'codesquad-des': {
+                title: 'CodeSquad.ai (UI/UX Design)',
+                desc: 'Designed user experience and interface for CodeSquad.ai, focusing on converting visitors into clients. Created a clear information architecture that highlights services and portfolio. Developed interactive elements and animations.',
+                img: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'User Research', 'Wireframing', 'Prototyping', 'Interaction Design']
+            },
+            'punjab-dental': {
+                title: 'Punjab Dental Surgery Website',
+                desc: 'Created a professional website for a dental surgery practice using WordPress. Designed a clean, approachable interface that makes it easy for patients to find information and book appointments.',
+                img: 'https://images.unsplash.com/photo-1629909615184-74f495363b67?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['WordPress', 'Custom Theme Dev', 'PHP', 'MySQL']
+            },
+            'kenetics-dev': {
+                title: 'Kenetics (AI Therapist Website)',
+                desc: 'Developed a modern website for a therapy practice with AI integration. Created a calming, supportive design that reduces anxiety for potential clients. Implemented an AI chatbot for client support.',
+                img: 'https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['React', 'Node.js', 'AI Integration', 'Express.js']
+            },
+            'kenetics-des': {
+                title: 'Kenetics (UI/UX Design)',
+                desc: 'Focused on creating an empathetic, accessible UI/UX design for the Kenetics therapy platform. Designed interfaces that accommodate various accessibility requirements and convey trustworthiness.',
+                img: 'https://images.unsplash.com/photo-1516962215378-7fa2e137ae93?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Inclusive Design', 'User Research', 'Prototyping']
+            },
+            'powerbi': {
+                title: 'Power BI Integrated UI/UX',
+                desc: 'Designed a comprehensive UI/UX solution for Power BI integration in a corporate environment. Created intuitive dashboards that present complex data in accessible, actionable formats.',
+                img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                tech: ['Figma', 'Power BI', 'Data Visualization', 'User Research']
+            }
+        };
+
+        const modal = document.getElementById('project-modal');
+        const mTitle = document.getElementById('m-title');
+        const mDesc = document.getElementById('m-desc');
+        const mTags = document.getElementById('m-tags');
+        const mImg = document.getElementById('m-img');
+
+        function openModal(projectId) {
+            const data = projectData[projectId];
+            if(data) {
+                mTitle.innerText = data.title;
+                mDesc.innerText = data.desc;
+                mImg.src = data.img;
+                mTags.innerHTML = data.tech.map(t => `<span class="modal-tag">${t}</span>`).join('');
+                modal.classList.add('active');
+                lenis.stop();
+            }
+        }
+
+        function closeModal(e) {
+            if (e.target === modal) {
+                forceCloseModal();
+            }
+        }
+
+        function forceCloseModal() {
+            modal.classList.remove('active');
+            lenis.start();
+        }
+    </script>
+</body>
+</html>
